@@ -41,6 +41,5 @@ nb-configuration.xml
 # TLS Certificates
 .certs/
 
-# chainlit
-chainlit/.chainlit/translations
-chainlit/__pycache__
+# agents
+.agents
