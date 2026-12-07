@@ -1,13 +1,4 @@
-# Neo4j Graph Model
-
-## Purpose
-
-The graph model separates requirement-domain language from generic graph
-language. `Requirement` remains the source of a statement. Extracted domain
-syntax is persisted as canonical semantic nodes, not as extraction DTO or
-domain entity nodes. Classification is stored on the `Requirement` as closed
-vocabulary codes, while the vocabulary nodes document and validate the allowed
-values and requirement-to-requirement relation names.
+# Graph model
 
 ## Labels
 

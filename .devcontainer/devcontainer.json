@@ -5,23 +5,18 @@
   "workspaceFolder": "/workspace",
   "shutdownAction": "stopCompose",
   "remoteUser": "vscode",
-
   "runServices": [
     "ollama",
     "ollama-init",
-    "neo4j",
-    "chat"
+    "neo4j"
   ],
-
   "forwardPorts": [
     8080,
     5005,
     11434,
     7474,
-    7687, 
-    8000
+    7687
   ],
-
   "portsAttributes": {
     "8080": {
       "label": "Quarkus HTTP",
@@ -38,15 +33,11 @@
     },
     "7687": {
       "label": "Neo4j Bolt"
-    },
-    "8000": {
-        "label": "Chainlit"
     }
   },
-	"otherPortsAttributes": {
-    	"onAutoForward": "ignore"
-	},
-
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  },
   "customizations": {
     "vscode": {
       "extensions": [
@@ -55,6 +46,5 @@
       ]
     }
   },
-
   "postCreateCommand": "java -version && bwrap --version && git --version && rg --version && node --version && npm --version"
 }
