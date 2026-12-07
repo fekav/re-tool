@@ -7,14 +7,11 @@ enum values, package/slice names, or stable method-level concepts.
 
 | Term | Java Reference | Meaning |
 |---|---|---|
-| `Requirement` | `io.fekav.req.shared.model.Requirement` | Aggregate for raw requirement text and its analysis state. It can receive provenance, extraction results, and classification results. |
-| `RequirementId` | `io.fekav.req.shared.model.RequirementId` | UUID-backed identifier for a requirement aggregate. |
 | `RawText` | `io.fekav.req.shared.model.RawText` | Validated non-blank text used as the normalized raw requirement input. |
 | `OriginalText` | `io.fekav.req.shared.model.OriginalText` | Validated original text preserved in provenance. |
 | `Provenance` | `io.fekav.req.shared.model.Provenance` | Traceability value containing original text, source metadata, and ingestion timestamp. |
 | `SourceMetadata` | `io.fekav.req.shared.model.SourceMetadata` | Source information for a requirement. The factory records API request provenance. |
 | `SourceName` | `io.fekav.req.shared.model.SourceName` | Validated source-name value. |
-| `RequirementStatus` | `io.fekav.req.shared.model.RequirementStatus` | Requirement aggregate status: `PENDING`, `INGESTED`, `EXTRACTED`, or `CLASSIFIED`. |
 
 ## Ingestion
 
@@ -35,7 +32,7 @@ enum values, package/slice names, or stable method-level concepts.
 | `Classification` | `io.fekav.req.classification.domain.Classification` | Domain result of classifying a requirement. |
 | `ClassificationService` | `io.fekav.req.classification.application.ClassificationService` | Application port for requirement classification. |
 | `ClassifyRequirementCommand` | `io.fekav.req.classification.application.ClassifyRequirementCommand` | Command for classifying raw requirement text. |
-| `ClassifyRequirementCommandHandler` | `io.fekav.req.classification.application.ClassifyRequirementCommandHandler` | Command handler that calls `ClassificationService`, applies the result to a `Requirement`, and publishes `RequirementClassifiedEvent`. |
+| `ClassifyRequirementCommandHandler` | `io.fekav.req.classification.application.ClassifyRequirementCommandHandler` | Command handler that calls `ClassificationService` and publishes `RequirementClassifiedEvent`. |
 | `LlmRequirementClassificationService` | `io.fekav.req.classification.infrastructure.LlmRequirementClassificationService` | LLM-backed classification adapter. |
 | `RequirementClassificationOutput` | `io.fekav.req.classification.infrastructure.RequirementClassificationOutput` | Infrastructure DTO for structured model output before mapping to the domain model. |
 | `RequirementClassificationFieldsOutput` | `io.fekav.req.classification.infrastructure.RequirementClassificationFieldsOutput` | Nested DTO for classification fields returned by the model. |
@@ -54,7 +51,7 @@ enum values, package/slice names, or stable method-level concepts.
 | `ExtractSyntaxCommandHandler` | `io.fekav.req.extraction.application.ExtractSyntaxCommandHandler` | Command handler that calls `SyntaxExtraction` and publishes `RequirementElementsExtractedEvent`. |
 | `LlmSyntaxExtraction` | `io.fekav.req.extraction.infrastructure.LlmSyntaxExtraction` | LLM-backed extraction adapter. |
 | `SyntaxExtractionOutput` | `io.fekav.req.extraction.infrastructure.SyntaxExtractionOutput` | Infrastructure DTO for structured model output before mapping to `Action`. |
-| `RequirementElementsOutput` | `io.fekav.req.extraction.infrastructure.RequirementElementsOutput` | DTO wrapper for extracted requirement element fields. |
+| `RequirementElementsOutput` | `io.fekav.req.extraction.infrastructure.RequirementElementsOutput` | DTO wrapper for extracted requirement element fields. `CONDITION` and `CONSTRAINT` are lists, one phrase per entry. |
 | `Action` | `io.fekav.req.extraction.domain.Action` | Extracted semantic action. It owns action text, subject, target object, conditions, and constraints. |
 | `Subject` | `io.fekav.req.extraction.domain.Subject` | Extracted actor or owner of an action. |
 | `TargetObject` | `io.fekav.req.extraction.domain.TargetObject` | Extracted object affected by an action. |

@@ -31,8 +31,9 @@ Relevant classes:
 
 ## Decision Rules
 
-The extraction prompt in `LlmSyntaxExtraction` carries the detailed business
-rules:
+The extraction prompt in
+`src/main/resources/contracts/ai/v1/requirement-syntax.prompt.md` carries the
+detailed business rules:
 
 - Extract `SUBJECT`, `ACTION`, and `OBJECT` from the main predication.
 - Scan remaining phrases before, inside, and after the main predication.
@@ -41,7 +42,8 @@ rules:
 - Put limits, deadlines, durations, formats, channels, quality levels, manner
   words, permissions, locations, and target groups into `CONSTRAINT`.
 - Do not drop a qualifier just because the core sentence is already complete.
-- Combine multiple conditions or constraints in reading order.
+- Emit one array entry per condition or constraint phrase, in reading order.
+  Never merge two unrelated phrases into one entry.
 - Normalize extracted values to lowercase and singular form.
 - Keep modal or auxiliary verbs together with the action verb.
 
@@ -68,13 +70,22 @@ Relevant classes:
 ## AI Output and Validation
 
 LLM output is expected as structured JSON with `SUBJECT`, `ACTION`, `OBJECT`,
-`CONDITION`, and `CONSTRAINT` fields. Required fields are validated before
-mapping to domain objects. Blank condition or constraint values become empty
-sets.
+`CONDITION`, and `CONSTRAINT` fields. `CONDITION` and `CONSTRAINT` are arrays
+with one phrase per entry. Required fields are validated before mapping to
+domain objects, and blank entries are rejected. Absent or empty qualifier
+arrays become empty sets.
 
 The schema is located at:
 
 - `src/main/resources/contracts/ai/v1/requirement-syntax.schema.json`
+
+The prompt and its few-shot examples live beside the schema:
+
+- `src/main/resources/contracts/ai/v1/requirement-syntax.prompt.md`
+- `src/main/resources/contracts/ai/v1/requirement-syntax.examples.json`
+
+`SyntaxExtractionContractTest` fails the build when the examples, the schema
+and the DTO stop agreeing.
 
 DTOs used for translation:
 
@@ -91,13 +102,11 @@ into `RequirementElement` values for Resolution.
 
 The behavior is covered by:
 
-- `src/test/java/io/fekav/req/syntaxextraction/application/ExtractEntitiesCommandHandlerTest.java`
-- `src/test/java/io/fekav/req/syntaxextraction/domain/*Test.java`
-- `src/test/java/io/fekav/req/syntaxextraction/infrastructure/LlmSyntaxExtractionTest.java`
+- `src/test/java/io/fekav/req/extraction/application/ExtractSyntaxCommandHandlerTest.java`
+- `src/test/java/io/fekav/req/extraction/domain/*Test.java`
+- `src/test/java/io/fekav/req/extraction/infrastructure/LlmSyntaxExtractionTest.java`
+- `src/test/java/io/fekav/req/extraction/infrastructure/SyntaxExtractionContractTest.java`
 - `src/test/java/io/fekav/platform/api/ExtractSyntaxCommandRestControllerTestIT.java`
-
-The test package still uses the older `syntaxextraction` name, but the tested
-production code is the current `io.fekav.req.extraction` slice.
 
 ## Technical Interface
 

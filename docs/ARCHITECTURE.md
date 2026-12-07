@@ -26,7 +26,7 @@ src/main/java/io/fekav
     │   ├── domain                  // classification values and evidence
     │   └── infrastructure          // LLM-backed adapter and output DTOs
     │
-    └── syntaxextraction
+    └── extraction
         ├── application             // command handler and application ports
         ├── domain                  // domain values and domain rule exceptions
         └── infrastructure          // LLM-backed adapter and output DTOs
@@ -47,14 +47,12 @@ shapes, or raw JSON types.
 
 ## Requirement Syntax Extraction
 
-`ExtractSyntaxCommandHandler` is the use-case orchestrator. It creates the
-requirement, calls the `SyntaxExtraction` application port, applies the
-returned `Action`, publishes domain events, and returns an
-`ExtractSyntaxResponse` that preserves the public `requirementElements` response
-shape.
+`ExtractSyntaxCommandHandler` is the use-case orchestrator. It wraps the raw
+text, calls the `SyntaxExtraction` application port, publishes the returned
+`Action` as a `RequirementElementsExtractedEvent`, and returns that event.
 
 The current port implementation is `LlmSyntaxExtraction` in the
-`syntaxextraction.infrastructure` package. It talks to the provider-neutral
+`extraction.infrastructure` package. It talks to the provider-neutral
 `LlmClientPort`, sends the app-owned JSON Schema as the structured-output
 format, parses the provider wrapper, validates the model output DTO, and maps
 the DTO to the semantic domain model:
@@ -73,19 +71,17 @@ REST/API
   -> LlmClientPort
   -> structured-output DTO validation
   -> Action domain model
-  -> Requirement aggregate
   -> domain events
-  -> ExtractSyntaxResponse
 ```
 
 ## Requirement Classification
 
 `ClassifyRequirementCommandHandler` is the use-case orchestrator for
-`CLASSIFY_REQUIREMENT`. It creates the requirement, calls the
-`RequirementClassificationService` application port, applies the returned
-`RequirementClassification`, publishes domain events, and returns the domain
-result. Low confidence remains part of the returned result so consumers can
-decide whether review or triage is needed.
+`CLASSIFY_REQUIREMENT`. It wraps the raw text, calls the
+`RequirementClassificationService` application port, publishes the returned
+`Classification` as a `RequirementClassifiedEvent`, and returns that event.
+Low confidence remains part of the published result so consumers can decide
+whether review or triage is needed.
 
 The current port implementation is `LlmRequirementClassificationService` in the
 `classification.infrastructure` package. It follows the same provider-boundary
@@ -101,8 +97,7 @@ REST/API
   -> LlmRequirementClassificationService
   -> LlmClientPort
   -> structured-output DTO validation
-  -> RequirementClassification domain type
-  -> Requirement aggregate
+  -> Classification domain type
   -> domain events
 ```
 
@@ -114,6 +109,10 @@ The structured-output contract is split across artifacts on purpose:
 JSON Schema resource
     src/main/resources/contracts/ai/v1/requirement-syntax.schema.json
     src/main/resources/contracts/ai/v1/requirement-classification.schema.json
+
+Prompt contract
+    src/main/resources/contracts/ai/v1/requirement-syntax.prompt.md
+    src/main/resources/contracts/ai/v1/requirement-syntax.examples.json
 
 Java DTO binding
     SyntaxExtractionOutput
@@ -127,7 +126,7 @@ Executable validation
 
 Domain result
     Action
-    RequirementClassification
+    Classification
 ```
 
 The DTOs describe the external model-output shape. The domain model describes
@@ -135,4 +134,8 @@ the validated business concept. New LLM-backed features should follow the same
 boundary: schema and DTOs at the infrastructure edge, reusable validation in
 `platform.structuredoutput`, and domain types inside the owning slice.
 
-See also `docs/json-contracts.md` for general concept overview.
+For extraction, `SyntaxExtractionContractTest` reads every prompt example and
+asserts that it binds to `SyntaxExtractionOutput`, passes
+`StructuredOutputContract` validation, and uses the keys and JSON types declared
+by the schema. It runs the same key and type check over the prompt's own output
+block, so prose and schema cannot disagree silently.

@@ -1,0 +1,62 @@
+[
+  {
+    "requirement": "When a customer submits a refund request, the payment service must credit the original payment method within 3 business days.",
+    "output": {
+      "requirementElements": {
+        "SUBJECT": "payment service",
+        "ACTION": "must credit",
+        "OBJECT": "original payment method",
+        "CONSTRAINT": ["within 3 business days"],
+        "CONDITION": ["customer submits refund request"]
+      }
+    }
+  },
+  {
+    "requirement": "The reporting dashboard shall export monthly usage metrics as a CSV file within 10 seconds.",
+    "output": {
+      "requirementElements": {
+        "SUBJECT": "reporting dashboard",
+        "ACTION": "shall export",
+        "OBJECT": "monthly usage metrics",
+        "CONSTRAINT": ["as a csv file", "within 10 seconds"],
+        "CONDITION": []
+      }
+    }
+  },
+  {
+    "requirement": "If sensor temperature exceeds 80 degrees Celsius, the monitoring service must notify the operator by email immediately.",
+    "output": {
+      "requirementElements": {
+        "SUBJECT": "monitoring service",
+        "ACTION": "must notify",
+        "OBJECT": "operator",
+        "CONSTRAINT": ["by email", "immediately"],
+        "CONDITION": ["sensor temperature exceeds 80 degrees celsius"]
+      }
+    }
+  },
+  {
+    "requirement": "Die Nutzer sollen im Kontaktformular ihr Anliegen bequemer senden können.",
+    "output": {
+      "requirementElements": {
+        "SUBJECT": "nutzer",
+        "ACTION": "sollen senden",
+        "OBJECT": "anliegen",
+        "CONSTRAINT": ["im kontaktformular", "bequemer"],
+        "CONDITION": []
+      }
+    }
+  },
+  {
+    "requirement": "Ein neuer Kunde soll keine Bestätigungsemail nach der Registrierung erhalten.",
+    "output": {
+      "requirementElements": {
+        "SUBJECT": "neuer kunde",
+        "ACTION": "soll keine erhalten",
+        "OBJECT": "bestätigungsemail",
+        "CONSTRAINT": [],
+        "CONDITION": ["nach registrierung"]
+      }
+    }
+  }
+]

@@ -20,10 +20,16 @@
           "type": "string"
         },
         "CONSTRAINT": {
-          "type": "string"
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         },
         "CONDITION": {
-          "type": "string"
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     }

@@ -22,15 +22,27 @@ public class StructuredOutputValidator {
                 throw new StructuredOutputValidationException(contract.name() + " is required");
             }
 
-            List<String> missingRequiredFields = contract.textFields()
+            List<String> missingRequiredFields = contract.fields()
                 .stream()
-                .filter(textField -> textField.isMissingFrom(output))
-                .map(StructuredOutputContract.TextField::path)
+                .filter(field -> field.isMissingFrom(output))
+                .map(StructuredOutputContract.Field::path)
                 .toList();
 
             if (!missingRequiredFields.isEmpty()) {
                 throw new StructuredOutputValidationException(
                     contract.name() + " missing required fields: " + String.join(", ", missingRequiredFields)
+                );
+            }
+
+            List<String> blankFields = contract.fields()
+                .stream()
+                .filter(field -> field.hasBlankValues(output))
+                .map(StructuredOutputContract.Field::path)
+                .toList();
+
+            if (!blankFields.isEmpty()) {
+                throw new StructuredOutputValidationException(
+                    contract.name() + " contains blank fields: " + String.join(", ", blankFields)
                 );
             }
 

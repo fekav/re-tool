@@ -1,4 +1,4 @@
-package io.fekav.req.syntaxextraction.infrastructure;
+package io.fekav.req.extraction.infrastructure;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -7,6 +7,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -45,8 +46,8 @@ class LlmSyntaxExtractionTest {
                 "SUBJECT", "reporting dashboard",
                 "ACTION", "shall export",
                 "OBJECT", "monthly usage metrics",
-                "CONSTRAINT", "as CSV",
-                "CONDITION", ""
+                "CONSTRAINT", List.of("as CSV"),
+                "CONDITION", List.of()
             ))));
 
         Action action =
@@ -91,14 +92,43 @@ class LlmSyntaxExtractionTest {
     }
 
     @Test
+    void returnsActionWithEveryQualifier_whenModelReturnsSeveralConditionAndConstraintPhrases() throws Exception {
+        when(llmClientPort.generate(any(Prompt.class), any(JsonNode.class)))
+            .thenReturn(llmResponse(modelOutput(Map.of(
+                "SUBJECT", "payment service",
+                "ACTION", "must credit",
+                "OBJECT", "original payment method",
+                "CONSTRAINT", List.of("within 3 business days", "by email"),
+                "CONDITION", List.of("customer submits refund request", "during maintenance")
+            ))));
+
+        Action action = extraction.extractSyntax(
+            new RawText(
+                "When a customer submits a refund request during maintenance, "
+                    + "the payment service must credit the original payment method "
+                    + "within 3 business days by email."
+            )
+        );
+
+        assertThat(action.conditions()).containsExactlyInAnyOrder(
+            new Condition("customer submits refund request"),
+            new Condition("during maintenance")
+        );
+        assertThat(action.constraints()).containsExactlyInAnyOrder(
+            new Constraint("within 3 business days"),
+            new Constraint("by email")
+        );
+    }
+
+    @Test
     void mapsNonBlankConditionAndConstraintToOneElementSets() throws Exception {
         when(llmClientPort.generate(any(Prompt.class), any(JsonNode.class)))
             .thenReturn(llmResponse(modelOutput(Map.of(
                 "SUBJECT", "monitoring service",
                 "ACTION", "must notify",
                 "OBJECT", "operator",
-                "CONSTRAINT", "immediately",
-                "CONDITION", "sensor temperature exceeds 80 degrees Celsius"
+                "CONSTRAINT", List.of("immediately"),
+                "CONDITION", List.of("sensor temperature exceeds 80 degrees Celsius")
             ))));
 
         Action action = extraction.extractSyntax(
@@ -108,6 +138,45 @@ class LlmSyntaxExtractionTest {
         assertThat(action.conditions())
             .isEqualTo(Set.of(new Condition("sensor temperature exceeds 80 degrees Celsius")));
         assertThat(action.constraints()).isEqualTo(Set.of(new Constraint("immediately")));
+    }
+
+    @Test
+    void promptContainsTheRequirementAndTheFixtureExamples() throws Exception {
+        when(llmClientPort.generate(any(Prompt.class), any(JsonNode.class)))
+            .thenReturn(llmResponse(modelOutput(Map.of(
+                "SUBJECT", "reporting dashboard",
+                "ACTION", "shall export",
+                "OBJECT", "monthly usage metrics",
+                "CONSTRAINT", List.of(),
+                "CONDITION", List.of()
+            ))));
+
+        extraction.extractSyntax(new RawText("The dashboard shall export metrics."));
+
+        ArgumentCaptor<Prompt> prompt = ArgumentCaptor.forClass(Prompt.class);
+        verify(llmClientPort).generate(prompt.capture(), any(JsonNode.class));
+        assertThat(prompt.getValue().promptText())
+            .contains("Examples:")
+            .contains("Example 1:")
+            .contains("The dashboard shall export metrics.");
+    }
+
+    @Test
+    void throwsInvalidStructuredOutput_whenQualifierIsNotAnArray() throws Exception {
+        when(llmClientPort.generate(any(Prompt.class), any(JsonNode.class)))
+            .thenReturn(llmResponse(modelOutput(Map.of(
+                "SUBJECT", "reporting dashboard",
+                "ACTION", "shall export",
+                "OBJECT", "monthly usage metrics",
+                "CONSTRAINT", "as CSV",
+                "CONDITION", List.of()
+            ))));
+
+        assertThatThrownBy(() ->
+            extraction.extractSyntax(new RawText("The dashboard shall export metrics as CSV."))
+        )
+            .isInstanceOf(InvalidStructuredOutputException.class)
+            .hasMessage("model output does not match SyntaxExtractionOutput");
     }
 
     @Test
@@ -153,7 +222,7 @@ class LlmSyntaxExtractionTest {
         return objectMapper.writeValueAsString(Map.of("response", modelOutput));
     }
 
-    private String modelOutput(Map<String, String> requirementElements) throws Exception {
+    private String modelOutput(Map<String, ?> requirementElements) throws Exception {
         return objectMapper.writeValueAsString(Map.of("requirementElements", requirementElements));
     }
 }

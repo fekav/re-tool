@@ -1,7 +1,9 @@
 package io.fekav.req.extraction.infrastructure;
 
+import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import io.fekav.platform.structuredoutput.StructuredOutputContract;
 import io.fekav.req.extraction.domain.Action;
@@ -20,8 +22,8 @@ public record SyntaxExtractionOutput(
             .requiredText("requirementElements.SUBJECT", SyntaxExtractionOutput::subject)
             .requiredText("requirementElements.ACTION", SyntaxExtractionOutput::action)
             .requiredText("requirementElements.OBJECT", SyntaxExtractionOutput::object)
-            .optionalText("requirementElements.CONSTRAINT", SyntaxExtractionOutput::constraint)
-            .optionalText("requirementElements.CONDITION", SyntaxExtractionOutput::condition)
+            .optionalTexts("requirementElements.CONSTRAINT", SyntaxExtractionOutput::constraints)
+            .optionalTexts("requirementElements.CONDITION", SyntaxExtractionOutput::conditions)
             .build();
     }
 
@@ -31,8 +33,8 @@ public record SyntaxExtractionOutput(
             action(),
             new Subject(ElementId.create(), subject()),
             new TargetObject(ElementId.create(), object()),
-            conditionSet(),
-            constraintSet()
+            qualifierSet(conditions(), Condition::new),
+            qualifierSet(constraints(), Constraint::new)
         );
     }
 
@@ -48,31 +50,29 @@ public record SyntaxExtractionOutput(
         return requirementElement(RequirementElementsOutput::OBJECT);
     }
 
-    private String constraint() {
+    private List<String> constraints() {
         return requirementElement(RequirementElementsOutput::CONSTRAINT);
     }
 
-    private String condition() {
+    private List<String> conditions() {
         return requirementElement(RequirementElementsOutput::CONDITION);
     }
 
-    private String requirementElement(
-        Function<RequirementElementsOutput, String> readRequirementElement
+    private <V> V requirementElement(
+        Function<RequirementElementsOutput, V> readRequirementElement
     ) {
         return requirementElements == null
             ? null
             : readRequirementElement.apply(requirementElements);
     }
 
-    private Set<Constraint> constraintSet() {
-        return constraint() == null || constraint().isBlank()
-            ? Set.of()
-            : Set.of(new Constraint(constraint()));
-    }
+    private static <Q> Set<Q> qualifierSet(List<String> phrases, Function<String, Q> qualifier) {
+        if (phrases == null) {
+            return Set.of();
+        }
 
-    private Set<Condition> conditionSet() {
-        return condition() == null || condition().isBlank()
-            ? Set.of()
-            : Set.of(new Condition(condition()));
+        return phrases.stream()
+            .map(qualifier)
+            .collect(Collectors.toUnmodifiableSet());
     }
 }

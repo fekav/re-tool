@@ -46,6 +46,39 @@ class RequirementElementCollectorTest {
     }
 
     @Test
+    void collectsOneElementPerQualifierPhrase_whenActionHasSeveralConditionsAndConstraints() {
+        // Arrange
+        Action action = new Action(
+            ElementId.create(),
+            "must credit",
+            new Subject(ElementId.create(), "payment service"),
+            new TargetObject(ElementId.create(), "original payment method"),
+            Set.of(
+                new Condition("customer submits refund request"),
+                new Condition("during maintenance")
+            ),
+            Set.of(
+                new Constraint("within 3 business days"),
+                new Constraint("by email")
+            )
+        );
+
+        // Act
+        List<RequirementElement> elements = collector.collectFrom(action);
+
+        // Assert
+        assertThat(elements).containsExactly(
+            new RequirementElement(RequirementElementType.SUBJECT, "payment service"),
+            new RequirementElement(RequirementElementType.ACTION, "must credit"),
+            new RequirementElement(RequirementElementType.OBJECT, "original payment method"),
+            new RequirementElement(RequirementElementType.CONDITION, "customer submits refund request"),
+            new RequirementElement(RequirementElementType.CONDITION, "during maintenance"),
+            new RequirementElement(RequirementElementType.CONSTRAINT, "by email"),
+            new RequirementElement(RequirementElementType.CONSTRAINT, "within 3 business days")
+        );
+    }
+
+    @Test
     void collectsOnlyRequiredElements_whenActionHasNoConditionsOrConstraints() {
         // Arrange
         Action action = new Action(

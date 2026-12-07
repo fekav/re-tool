@@ -83,7 +83,7 @@ participate in graph identity and are not requirement relation vocabulary.
 
 | Domain/extraction source term | Graph language |
 |---|---|
-| `Requirement` aggregate | `Requirement` source node |
+| `RawText` value | `Requirement` source node |
 | `Provenance` value | `Provenance` node |
 | `RequirementElement` | Not persisted as its own graph node |
 | `Action` semantics | `Assertion` node |
