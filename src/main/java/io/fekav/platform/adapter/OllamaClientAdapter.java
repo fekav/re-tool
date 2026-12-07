@@ -23,7 +23,7 @@ import jakarta.inject.Inject;
 
 /**
  * LLM Adapter (Driven Side) for Ollama.
- * 
+ *
  * @see https://docs.ollama.com/api/generate
  *
  */
@@ -69,7 +69,7 @@ public class OllamaClientAdapter implements LlmClientPort {
         Objects.requireNonNull(prompt, "prompt must not be null");
         Objects.requireNonNull(format, "format must not be null");
         long startNanos = System.nanoTime();
-        String endpoint = llmBaseUrl + "generate";
+        String endpoint = llmBaseUrl + "api/generate";
 
         try {
             String payload = buildRequestPayload(prompt, format);
