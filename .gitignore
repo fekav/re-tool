@@ -43,3 +43,4 @@ nb-configuration.xml
 
 # agents
 .agents
+skills-lock.json
